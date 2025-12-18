@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Terminer la livraison{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Terminer la livraison</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-3">Commande {{ delivery.order.order_number }}</h5>
+                    
+                    <div class="alert alert-info">
+                        <strong>Client:</strong> {{ delivery.order.user.username }}<br>
+                        <strong>Adresse:</strong> {{ delivery.order.delivery_address_text }}<br>
+                        <strong>Montant:</strong> {{ delivery.order.total_amount|floatformat:0 }} FCFA
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if delivery.order.payment_method == 'cash' %}
+                        <div class="alert alert-warning">
+                            <h6><i class="bi bi-exclamation-triangle"></i> Paiement en espèces</h6>
+                            <p class="mb-0">Montant à collecter: <strong>{{ delivery.order.total_amount|floatformat:0 }} FCFA</strong></p>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="payment_confirmed" id="payment_confirmed" required>
+                            <label class="form-check-label" for="payment_confirmed">
+                                <strong>Je confirme avoir reçu le paiement en espèces</strong>
+                            </label>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notes (optionnel)</label>
+                            <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Ex: Livré au gardien, client absent, etc."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-check-circle"></i> Confirmer la livraison
+                        </button>
+                        
+                        <a href="{% url 'livreur_dashboard' %}" class="btn btn-secondary w-100 mt-2">
+                            Annuler
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

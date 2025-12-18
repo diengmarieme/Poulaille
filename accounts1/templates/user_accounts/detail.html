@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Produits</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <!-- Images -->
+        <div class="col-md-6">
+            <img src="{{ product.image_main.url }}" class="img-fluid rounded mb-3" alt="{{ product.name }}">
+            
+            {% if images %}
+            <div class="row">
+                {% for image in images %}
+                <div class="col-4 mb-2">
+                    <img src="{{ image.image.url }}" class="img-fluid rounded" alt="{{ product.name }}">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Infos produit -->
+        <div class="col-md-6">
+            <h2>{{ product.name }}</h2>
+            <p class="text-muted">Catégorie: {{ product.category.name }}</p>
+            
+            {% if product.promotion %}
+            <div class="mb-3">
+                <span class="badge bg-warning text-dark fs-6">PROMO -{{ product.promotion.discount_percentage }}%</span>
+                <p class="text-decoration-line-through text-muted">{{ product.price|floatformat:0 }} FCFA</p>
+                <h3 class="text-success">{{ product.get_final_price|floatformat:0 }} FCFA</h3>
+            </div>
+            {% else %}
+            <h3 class="text-success mb-3">{{ product.price|floatformat:0 }} FCFA</h3>
+            {% endif %}
+            
+            <p class="mb-3"><strong>Unité:</strong> {{ product.get_unit_display }}</p>
+            
+            {% if product.stock > 0 %}
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle"></i> En stock: {{ product.stock }} unités disponibles
+            </div>
+            
+            <form method="post" action="{% url 'add_to_cart' product.id %}">
+                {% csrf_token %}
+                <div class="input-group mb-3" style="max-width: 200px;">
+                    <button class="btn btn-outline-secondary" type="button" onclick="decreaseQty()">-</button>
+                    <input type="number" class="form-control text-center" name="quantity" id="quantity" value="1" min="1" max="{{ product.stock }}">
+                    <button class="btn btn-outline-secondary" type="button" onclick="increaseQty()">+</button>
+                </div>
+                
+                <button type="submit" class="btn btn-success btn-lg w-100 mb-3">
+                    <i class="bi bi-cart-plus"></i> Ajouter au panier
+                </button>
+            </form>
+            {% else %}
+            <div class="alert alert-danger">
+                <i class="bi bi-x-circle"></i> Rupture de stock
+            </div>
+            {% endif %}
+            
+            <hr>
+            
+            <h5>Description</h5>
+            <p>{{ product.description }}</p>
+            
+            <hr>
+            
+            <!-- Partage WhatsApp -->
+            <a href="https://wa.me/?text=Regarde ce produit: {{ product.name }} - {{ request.build_absolute_uri }}" 
+               class="btn btn-outline-success" target="_blank">
+                <i class="bi bi-whatsapp"></i> Partager sur WhatsApp
+            </a>
+        </div>
+    </div>
+    
+    <!-- Produits similaires -->
+    {% if similar_products %}
+    <hr class="my-5">
+    <h3 class="mb-4">Produits similaires</h3>
+    <div class="row">
+        {% for similar in similar_products %}
+        <div class="col-md-3 mb-3">
+            <div class="card h-100 shadow-sm">
+                <img src="{{ similar.image_main.url }}" class="card-img-top" alt="{{ similar.name }}" style="height: 150px; object-fit: cover;">
+                <div class="card-body">
+                    <h6 class="card-title">{{ similar.name }}</h6>
+                    <p class="text-success">{{ similar.price|floatformat:0 }} FCFA</p>
+                    <a href="{% url 'product_detail' similar.slug %}" class="btn btn-sm btn-success w-100">Voir</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function increaseQty() {
+    var qtyInput = document.getElementById('quantity');
+    var currentVal = parseInt(qtyInput.value);
+    var maxVal = parseInt(qtyInput.max);
+    if (currentVal < maxVal) {
+        qtyInput.value = currentVal + 1;
+    }
+}
+
+function decreaseQty() {
+    var qtyInput = document.getElementById('quantity');
+    var currentVal = parseInt(qtyInput.value);
+    if (currentVal > 1) {
+        qtyInput.value = currentVal - 1;
+    }
+}
+</script>
+{% endblock %}

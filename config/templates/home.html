@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Accueil - Poultry Shop Sénégal{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-success text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="display-4 fw-bold">Bienvenue chez Poultry Shop</h1>
+                <p class="lead">Vente d'œufs frais et poulets de chair de qualité au Sénégal</p>
+                <p class="fs-5">Livraison rapide à Dakar et environs</p>
+                <a href="{% url 'product_list' %}" class="btn btn-light btn-lg mt-3">
+                    <i class="bi bi-bag-check"></i> Voir nos produits
+                </a>
+            </div>
+            <div class="col-md-6 text-center">
+                <i class="bi bi-egg-fried display-1"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Catégories -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">Nos Catégories</h2>
+        <div class="row">
+            {% for category in categories %}
+            <div class="col-md-4 mb-4">
+                <a href="{% url 'product_list' %}?category={{ category.slug }}" class="text-decoration-none">
+                    <div class="card h-100 shadow-sm hover-lift">
+                        {% if category.image %}
+                        <img src="{{ category.image.url }}" class="card-img-top" alt="{{ category.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-success d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-egg text-white" style="font-size: 4rem;"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body text-center">
+                            <h5 class="card-title">{{ category.name }}</h5>
+                            <p class="card-text text-muted">{{ category.description|truncatewords:10 }}</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Produits phares -->
+<section class="bg-light py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">Produits Phares</h2>
+        <div class="row">
+            {% for product in featured_products %}
+            <div class="col-md-3 mb-4">
+                <div class="card h-100 shadow-sm">
+                    {% if product.promotion %}
+                    <span class="badge bg-warning text-dark position-absolute m-2">
+                        -{{ product.promotion.discount_percentage }}%
+                    </span>
+                    {% endif %}
+                    
+                    <img src="{{ product.image_main.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                    
+                    <div class="card-body">
+                        <h6 class="card-title">{{ product.name }}</h6>
+                        <p class="text-success fw-bold mb-1">{{ product.price|floatformat:0 }} FCFA</p>
+                        <small class="text-muted">{{ product.get_unit_display }}</small>
+                    </div>
+                    
+                    <div class="card-footer bg-white border-0">
+                        <a href="{% url 'product_detail' product.slug %}" class="btn btn-success btn-sm w-100">
+                            Voir détails
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{% url 'product_list' %}" class="btn btn-success btn-lg">
+                Voir tous les produits <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Avantages -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="feature-box">
+                    <i class="bi bi-truck text-success" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3">Livraison rapide</h5>
+                    <p class="text-muted">Livraison dans toute la région de Dakar</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-4">
+                <div class="feature-box">
+                    <i class="bi bi-shield-check text-success" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3">Produits frais</h5>
+                    <p class="text-muted">Qualité garantie</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-4">
+                <div class="feature-box">
+                    <i class="bi bi-credit-card text-success" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3">Paiement flexible</h5>
+                    <p class="text-muted">Wave, Orange Money, espèces</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-4">
+                <div class="feature-box">
+                    <i class="bi bi-headset text-success" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3">Support 24/7</h5>
+                    <p class="text-muted">Service client disponible</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

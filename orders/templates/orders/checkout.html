@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Finaliser la commande{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Finaliser ma commande</h2>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Adresse de livraison -->
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Adresse de livraison</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if addresses %}
+                            {% for address in addresses %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="address_id" id="address{{ address.id }}" value="{{ address.id }}" {% if address.is_default %}checked{% endif %} required>
+                                <label class="form-check-label" for="address{{ address.id }}">
+                                    <strong>{{ address.label }}</strong><br>
+                                    {{ address.full_address }}, {{ address.city }}<br>
+                                    <small class="text-muted">{{ address.phone }}</small>
+                                </label>
+                            </div>
+                            {% endfor %}
+                            <a href="{% url 'add_address' %}" class="btn btn-sm btn-outline-success mt-2">+ Ajouter une nouvelle adresse</a>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                Vous n'avez pas encore d'adresse enregistrée.
+                                <a href="{% url 'add_address' %}" class="alert-link">Ajouter une adresse</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Méthode de paiement -->
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Méthode de paiement</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="payment_method" id="wave" value="wave" required>
+                            <label class="form-check-label" for="wave">
+                                <strong>Wave</strong>
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="payment_method" id="orange" value="orange_money" required>
+                            <label class="form-check-label" for="orange">
+                                <strong>Orange Money</strong>
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="payment_method" id="free" value="free_money" required>
+                            <label class="form-check-label" for="free">
+                                <strong>Free Money</strong>
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="payment_method" id="cash" value="cash" checked required>
+                            <label class="form-check-label" for="cash">
+                                <strong>Espèces à la livraison</strong>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Notes -->
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Instructions spéciales (optionnel)</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea name="notes" class="form-control" rows="3" placeholder="Ex: Sonnez à l'interphone, appartement 3ème étage..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Résumé -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Récapitulatif</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="mb-3">Articles ({{ cart.get_items_count }})</h6>
+                        {% for item in cart.items.all %}
+                        <div class="d-flex justify-content-between mb-2">
+                            <small>{{ item.quantity }} x {{ item.product.name }}</small>
+                            <small>{{ item.get_subtotal|floatformat:0 }} FCFA</small>
+                        </div>
+                        {% endfor %}
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Sous-total:</span>
+                            <strong>{{ cart.get_total|floatformat:0 }} FCFA</strong>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Livraison:</span>
+                            <strong>2 000 FCFA</strong>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>Total:</strong>
+                            <strong class="text-success fs-4">{{ cart.get_total|add:2000|floatformat:0 }} FCFA</strong>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100 btn-lg">
+                            Confirmer la commande
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

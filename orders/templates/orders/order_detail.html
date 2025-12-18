@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Commande {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Commande {{ order.order_number }}</h2>
+            <small class="text-muted">Passée le {{ order.created_at|date:"d/m/Y à H:i" }}</small>
+        </div>
+        <span class="status-badge status-{{ order.status }}">
+            {{ order.get_status_display }}
+        </span>
+    </div>
+    
+    <div class="row">
+        <!-- Détails commande -->
+        <div class="col-md-8">
+            <!-- Articles -->
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Articles commandés</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Prix unitaire</th>
+                                    <th>Quantité</th>
+                                    <th>Sous-total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ item.product_name }}</strong>
+                                    </td>
+                                    <td>{{ item.product_price|floatformat:0 }} FCFA</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td><strong>{{ item.get_subtotal|floatformat:0 }} FCFA</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Timeline statuts -->
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Suivi de la commande</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        {% for history in order.status_history.all %}
+                        <div class="timeline-item">
+                            <strong>{{ history.get_status_display }}</strong><br>
+                            <small class="text-muted">{{ history.changed_at|date:"d/m/Y H:i" }}</small>
+                            {% if history.notes %}
+                            <p class="mb-0 mt-1"><small>{{ history.notes }}</small></p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Informations livreur -->
+            {% if order.delivery %}
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Informations livraison</h5>
+                </div>
+                <div class="card-body">
+                    {% if order.delivery.livreur %}
+                    <p><strong>Livreur:</strong> {{ order.delivery.livreur.username }}</p>
+                    <p><strong>Téléphone:</strong> 
+                        <a href="tel:{{ order.delivery.livreur.phone }}">{{ order.delivery.livreur.phone }}</a>
+                    </p>
+                    <p><strong>Statut livraison:</strong> {{ order.delivery.get_status_display }}</p>
+                    {% else %}
+                    <p class="text-muted">Livreur non encore assigné</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Résumé -->
+        <div class="col-md-4">
+            <!-- Montants -->
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Résumé</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Sous-total:</span>
+                        <strong>{{ order.subtotal|floatformat:0 }} FCFA</strong>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Livraison:</span>
+                        <strong>{{ order.delivery_fee|floatformat:0 }} FCFA</strong>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Total:</strong>
+                        <strong class="text-success fs-4">{{ order.total_amount|floatformat:0 }} FCFA</strong>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Paiement:</strong><br>
+                        {{ order.get_payment_method_display }}
+                        {% if order.payment_status %}
+                            <span class="badge bg-success d-block mt-1">Payé</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark d-block mt-1">En attente</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Adresse livraison -->
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Adresse de livraison</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1">{{ order.delivery_address_text }}</p>
+                    <p class="mb-0 text-muted">
+                        <i class="bi bi-telephone"></i> {{ order.delivery_phone }}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="d-grid gap-2">
+                {% if order.status in 'en_attente,confirmee' %}
+                <a href="{% url 'cancel_order' order.order_number %}" 
+                   class="btn btn-danger" 
+                   onclick="return confirm('Voulez-vous vraiment annuler cette commande ?')">
+                    <i class="bi bi-x-circle"></i> Annuler la commande
+                </a>
+                {% endif %}
+                
+                <button class="btn btn-outline-success">
+                    <i class="bi bi-download"></i> Télécharger facture
+                </button>
+                
+                <a href="{% url 'my_orders' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Retour aux commandes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

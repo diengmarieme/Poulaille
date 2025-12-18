@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="bi bi-person-circle text-success" style="font-size: 5rem;"></i>
+                    <h5 class="mt-3">{{ user.username }}</h5>
+                    <p class="text-muted mb-0">{{ user.get_user_type_display }}</p>
+                    {% if user.user_type == 'livreur' %}
+                        <div class="mt-3">
+                            <form method="post" action="{% url 'toggle_availability' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm {% if user.is_available %}btn-success{% else %}btn-secondary{% endif %}">
+                                    {% if user.is_available %}
+                                        <i class="bi bi-check-circle"></i> Disponible
+                                    {% else %}
+                                        <i class="bi bi-x-circle"></i> Indisponible
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="list-group mt-3">
+                <a href="#infos" class="list-group-item list-group-item-action active">
+                    <i class="bi bi-person"></i> Informations
+                </a>
+                <a href="#addresses" class="list-group-item list-group-item-action">
+                    <i class="bi bi-geo-alt"></i> Adresses
+                </a>
+                <a href="{% url 'my_orders' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-box-seam"></i> Mes commandes
+                </a>
+            </div>
+        </div>
+        
+        <!-- Contenu principal -->
+        <div class="col-md-9">
+            <!-- Informations personnelles -->
+            <div class="card mb-4" id="infos">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Informations personnelles</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Nom d'utilisateur:</strong>
+                            <p>{{ user.username }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Email:</strong>
+                            <p>{{ user.email }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Téléphone:</strong>
+                            <p>{{ user.phone }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Type de compte:</strong>
+                            <p>{{ user.get_user_type_display }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if user.user_type in 'restaurant,hotel' %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Nom entreprise:</strong>
+                            <p>{{ user.company_name|default:"Non renseigné" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>NINEA:</strong>
+                            <p>{{ user.ninea|default:"Non renseigné" }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if user.user_type == 'livreur' %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Type de véhicule:</strong>
+                            <p>{{ user.vehicle_type|default:"Non renseigné" }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Adresses -->
+            <div class="card" id="addresses">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Mes adresses</h5>
+                    <a href="{% url 'add_address' %}" class="btn btn-sm btn-light">
+                        <i class="bi bi-plus"></i> Ajouter
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if addresses %}
+                        <div class="row">
+                            {% for address in addresses %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card {% if address.is_default %}border-success{% endif %}">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            {{ address.label }}
+                                            {% if address.is_default %}
+                                            <span class="badge bg-success">Par défaut</span>
+                                            {% endif %}
+                                        </h6>
+                                        <p class="card-text mb-1">{{ address.full_address }}</p>
+                                        <p class="card-text mb-1">{{ address.city }}</p>
+                                        <p class="card-text text-muted"><small>{{ address.phone }}</small></p>
+                                        
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'edit_address' address.id %}" class="btn btn-outline-success">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="{% url 'delete_address' address.id %}" class="btn btn-outline-danger" onclick="return confirm('Supprimer cette adresse ?')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            Vous n'avez pas encore d'adresse enregistrée.
+                            <a href="{% url 'add_address' %}" class="alert-link">Ajouter une adresse</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

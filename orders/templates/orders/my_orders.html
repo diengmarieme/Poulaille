@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Commandes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Mes Commandes</h2>
+    
+    <!-- Filtres -->
+    <div class="mb-4">
+        <a href="{% url 'my_orders' %}" class="btn btn-sm btn-outline-success {% if not status_filter %}active{% endif %}">
+            Toutes
+        </a>
+        <a href="?status=en_attente" class="btn btn-sm btn-outline-warning {% if status_filter == 'en_attente' %}active{% endif %}">
+            En attente
+        </a>
+        <a href="?status=confirmee" class="btn btn-sm btn-outline-info {% if status_filter == 'confirmee' %}active{% endif %}">
+            Confirmée
+        </a>
+        <a href="?status=en

@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Livreur{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Tableau de bord</h2>
+            <p class="text-muted mb-0">Bienvenue {{ user.username }}</p>
+        </div>
+        
+        <form method="post" action="{% url 'toggle_availability' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn {% if user.is_available %}btn-success{% else %}btn-secondary{% endif %} btn-lg">
+                {% if user.is_available %}
+                    <i class="bi bi-check-circle"></i> Disponible
+                {% else %}
+                    <i class="bi bi-x-circle"></i> Indisponible
+                {% endif %}
+            </button>
+        </form>
+    </div>
+    
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Livraisons aujourd'hui</h6>
+                    <h2 class="mb-0">{{ today_deliveries }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Total livraisons</h6>
+                    <h2 class="mb-0">{{ total_deliveries }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <h6 class="card-title">En attente</h6>
+                    <h2 class="mb-0">{{ deliveries_assigned.count }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Livraisons assignées -->
+    {% if deliveries_assigned %}
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">
+                <i class="bi bi-clock"></i> Nouvelles livraisons assignées ({{ deliveries_assigned.count }})
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for delivery in deliveries_assigned %}
+                <div class="col-md-6 mb-3">
+                    <div class="card border-warning">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ delivery.order.order_number }}</h6>
+                            
+                            <p class="mb-2">
+                                <strong>Client:</strong> {{ delivery.order.user.username }}<br>
+                                <strong>Téléphone:</strong> {{ delivery.order.delivery_phone }}<br>
+                                <strong>Montant:</strong> <span class="text-success">{{ delivery.order.total_amount|floatformat:0 }} FCFA</span>
+                            </p>
+                            
+                            <p class="mb-2">
+                                <strong>Adresse:</strong><br>
+                                <small>{{ delivery.order.delivery_address_text }}</small>
+                            </p>
+                            
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'delivery_detail' delivery.id %}" class="btn btn-info">
+                                    <i class="bi bi-eye"></i> Détails
+                                </a>
+                                <a href="{% url 'accept_delivery' delivery.id %}" class="btn btn-success">
+                                    <i class="bi bi-check"></i> Accepter
+                                </a>
+                                <a href="{% url 'refuse_delivery' delivery.id %}" class="btn btn-danger">
+                                    <i class="bi bi-x"></i> Refuser
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Livraisons en cours -->
+    {% if deliveries_in_progress %}
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-truck"></i> Livraisons en cours ({{ deliveries_in_progress.count }})
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for delivery in deliveries_in_progress %}
+                <div class="col-md-6 mb-3">
+                    <div class="card border-primary">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <h6 class="card-title mb-0">{{ delivery.order.order_number }}</h6>
+                                <span class="badge bg-{{ delivery.status }}">{{ delivery.get_status_display }}</span>
+                            </div>
+                            
+                            <p class="mb-2">
+                                <strong>Client:</strong> {{ delivery.order.user.username }}<br>
+                                <strong>Téléphone:</strong> 
+                                <a href="tel:{{ delivery.order.delivery_phone }}">{{ delivery.order.delivery_phone }}</a>
+                            </p>
+                            
+                            <p class="mb-2">
+                                <strong>Adresse:</strong><br>
+                                <small>{{ delivery.order.delivery_address_text }}</small>
+                            </p>
+                            
+                            <div class="btn-group btn-group-sm w-100">
+                                {% if delivery.status == 'acceptee' %}
+                                <a href="{% url 'start_delivery' delivery.id %}" class="btn btn-success">
+                                    <i class="bi bi-play"></i> Démarrer
+                                </a>
+                                {% elif delivery.status == 'en_cours' %}
+                                <a href="{% url 'complete_delivery' delivery.id %}" class="btn btn-success">
+                                    <i class="bi bi-check-circle"></i> Terminer
+                                </a>
+                                {% endif %}
+                                
+                                <a href="{% url 'delivery_detail' delivery.id %}" class="btn btn-info">
+                                    <i class="bi bi-eye"></i> Détails
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Vous n'avez aucune livraison en cours.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

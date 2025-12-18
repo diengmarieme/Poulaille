@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Ajouter une adresse{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Ajouter une adresse</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Libellé</label>
+                            {{ form.label }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Adresse complète</label>
+                            {{ form.full_address }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Ville</label>
+                            {{ form.city }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Téléphone</label>
+                            {{ form.phone }}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.is_default }}
+                            <label class="form-check-label" for="{{ form.is_default.id_for_label }}">
+                                Définir comme adresse par défaut
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success">Enregistrer</button>
+                        <a href="{% url 'profile' %}" class="btn btn-secondary">Annuler</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

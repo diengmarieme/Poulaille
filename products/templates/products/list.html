@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Nos Produits{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Sidebar Filtres -->
+        <div class="col-md-3">
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Catégories</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'product_list' %}" class="list-group-item list-group-item-action {% if not selected_category %}active{% endif %}">
+                        Toutes les catégories
+                    </a>
+                    {% for category in categories %}
+                    <a href="?category={{ category.slug }}" class="list-group-item list-group-item-action {% if selected_category == category %}active{% endif %}">
+                        {{ category.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Prix</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get">
+                        <div class="mb-2">
+                            <input type="number" name="min_price" class="form-control" placeholder="Prix min (FCFA)">
+                        </div>
+                        <div class="mb-2">
+                            <input type="number" name="max_price" class="form-control" placeholder="Prix max (FCFA)">
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm w-100">Filtrer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Liste des produits -->
+        <div class="col-md-9">
+            <!-- Barre de recherche et tri -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <form method="get" class="d-flex">
+                        <input type="text" name="search" class="form-control" placeholder="Rechercher un produit..." value="{{ search }}">
+                        <button type="submit" class="btn btn-success ms-2">Rechercher</button>
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <select class="form-select" onchange="window.location.href='?sort='+this.value">
+                        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Plus récents</option>
+                        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Prix croissant</option>
+                        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Prix décroissant</option>
+                        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Plus populaires</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Grille de produits -->
+            <div class="row">
+                {% for product in page_obj %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        {% if product.stock == 0 %}
+                        <span class="badge bg-danger position-absolute m-2">Rupture de stock</span>
+                        {% elif product.promotion %}
+                        <span class="badge bg-warning position-absolute m-2">-{{ product.promotion.discount_percentage }}%</span>
+                        {% endif %}
+                        
+                        <img src="{{ product.image_main.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                        
+                        <div class="card-body">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text text-muted">{{ product.description|truncatewords:15 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h5 text-success mb-0">{{ product.price|floatformat:0 }} FCFA</span>
+                                <span class="text-muted small">{{ product.get_unit_display }}</span>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">Stock: {{ product.stock }}</small>
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer bg-white">
+                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-success w-100">Voir détails</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">Aucun produit trouvé.</div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">Première</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="page-item active">
+                        <span class="page-link">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+                    </li>
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Dernière</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
